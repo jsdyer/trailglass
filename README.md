@@ -9,6 +9,8 @@ Select a municipal segment or open a local GPX to inspect distance, recorded ele
 For BC riding regions, **Before you ride** loads recent ECCC station precipitation, dated regional forecasts and DriveBC road events. Trailforks status and report widgets load separately when requested.
 <!-- /coolcode:guide -->
 
+Try [Derby Hills Trail in Langley](https://coolcode.ca/trailglass/?region=langley&segment=1&name=Derby+Hills+Trail#map-title). Use **Link to this municipal segment** in a popup or the inspector to share the municipal layer, record ID and name. The link opens the current snapshot and excludes local tracks. Published status travels with municipal exports where available. Check current access with the municipality.
+
 For example, search Vancouver for Central Valley and open a segment. Choose **Inspect and export segment** in its map popup to see its mapped length and point count. **Download mapped segment GPX** saves its lines to a GPX 1.1 track. Disconnected parts remain separate. The GPX also records the dataset, municipal record ID, snapshot date, licence and whether Halifax marks a line as suggested. Its coordinates describe one published feature. Time and elevation only appear for imported files that supply those measurements. Downloading the GeoJSON also preserves municipal provenance.
 
 ## Build and test

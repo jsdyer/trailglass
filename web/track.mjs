@@ -116,11 +116,11 @@ export function geometryDistance(geometry) {
 }
 
 export function mappedTrack(feature, source) {
-  const {name, id, type, suggested} = feature.properties;
+  const {name, id, type, status, suggested} = feature.properties;
   const geometry = feature.geometry;
   const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
   const segments = lines.map(line => line.map(([lon, lat]) => ({lon, lat, elevation:null, time:null})));
-  return {name, segments, source, recordId:id, facility:type, suggested:!!suggested};
+  return {name, segments, source, recordId:id, facility:type, status, suggested:!!suggested};
 }
 
 export function municipalGpx(track) {
@@ -128,7 +128,7 @@ export function municipalGpx(track) {
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&apos;'})[character]);
   const source = track.source;
   const description = [source.publisher, source.title, 'record ' + track.recordId,
-    track.facility, track.suggested && 'Suggested route', 'Snapshot ' + source.retrieved, source.license].filter(Boolean).join(' · ');
+    track.facility, track.status && 'Published status ' + track.status, track.suggested && 'Suggested route', 'Snapshot ' + source.retrieved, source.license].filter(Boolean).join(' · ');
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<gpx version="1.1" creator="Trailglass" xmlns="http://www.topografix.com/GPX/1/1">',
     '<metadata><name>' + escape(track.name) + '</name><desc>' + escape(description) + '</desc>',

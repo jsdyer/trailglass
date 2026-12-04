@@ -70,6 +70,11 @@ function style(feature) {
     weight: highlighted ? 6 : 3.3, opacity: highlighted ? 1 : .88, dashArray: properties.suggested ? '6 6' : undefined };
 }
 
+function segmentLink(id, name) {
+  const query = new URLSearchParams({ region: el('region').value, segment: id, name });
+  return anchor('Link to this municipal segment', '?' + query + '#map-title');
+}
+
 function details(feature) {
   const properties = feature.properties;
   const layout = node('div', undefined, 'segment-pop');
@@ -81,7 +86,7 @@ function details(feature) {
   const inspect = node('button', 'Inspect and export segment', 'quiet');
   inspect.type = 'button';
   inspect.addEventListener('click', () => inspectMapped(feature));
-  layout.append(inspect);
+  layout.append(inspect, segmentLink(properties.id, properties.name));
   return layout;
 }
 
@@ -138,7 +143,7 @@ function renderList() {
     const button = node('button', undefined, 'segment');
     button.type = 'button';
     button.append(node('strong', props.name), node('span', [props.type, props.street === props.name ? '' : props.street,
-      props.surface].filter(Boolean).join(' · ')));
+      props.surface, props.status].filter(Boolean).join(' · ')));
     if (props.suggested) button.append(node('small', 'Suggested route'));
     button.addEventListener('click', () => {
       const layer = layers.get(props.id);
@@ -189,9 +194,10 @@ function picker(id, key, label) {
   return options.length;
 }
 
-async function loadRegion() {
+async function loadRegion(link = null) {
   const region = el('region').value;
   const version = ++regionLoad;
+  if (track?.source) setTrack(null);
   data = null;
   filtered = [];
   picked = null;
@@ -226,6 +232,12 @@ async function loadRegion() {
     showSource(data.source);
     applyFilters(true);
     el('fit').disabled = false;
+    if (link?.has('segment')) {
+      const layer = routeLayer.getLayers().find(({feature:{properties:p}}) =>
+        p.id === link.get('segment') && (!link.has('name') || p.name === link.get('name')));
+      if (layer) selectSegment(layer, true);
+      else el('summary').prepend('That shared segment is unavailable in this snapshot. Showing the current layer. ');
+    }
   } catch {
     if (version !== regionLoad) return;
     el('summary').textContent = 'This municipal snapshot did not load. Try another layer or reload.';
@@ -323,8 +335,8 @@ function setTrack(input) {
   if (track.source) {
     const source = track.source;
     el('track-credit').replaceChildren(source.publisher + ' · ', anchor(source.title, source.link),
-      ' · record ' + track.recordId + (track.suggested ? ' · suggested route' : '') + ' · snapshot ' + day(source.retrieved) + ' · ',
-      anchor(source.license, source.license_link), '. Municipal geometry supplies no activity times or elevation.');
+      ' · record ' + track.recordId + (track.status ? ' · Published status ' + track.status : '') + (track.suggested ? ' · suggested route' : '') + ' · snapshot ' + day(source.retrieved) + ' · ',
+      anchor(source.license, source.license_link), '. Municipal geometry supplies no activity times or elevation. Check current access separately. ', segmentLink(track.recordId, track.name));
   }
   const stats = analyze(track.segments);
   const lines = track.segments.filter(segment => segment.length > 1).map(segment => segment.map(point => [point.lat, point.lon]));
@@ -380,14 +392,18 @@ el('load-terrain').addEventListener('click',async()=>{
   finally{if(ticket===terrainRequest)el('load-terrain').disabled=false;}
 });
 
+function importMessage(message) {
+  el('gpx-status').textContent = message + (track ? ' The inspector and downloads still refer to ' + track.name + '.' : '');
+}
+
 async function openTrack(contents) {
   const request = ++fileLoad;
-  el('gpx-status').textContent = 'Reading GPX in this browser…';
+  importMessage('Reading GPX in this browser…');
   try {
     const next = readGpx(await contents);
     if (request === fileLoad) setTrack(next);
   } catch (error) {
-    if (request === fileLoad) el('gpx-status').textContent = error.message || 'Could not read this track.';
+    if (request === fileLoad) importMessage(error.message || 'Could not read this track.');
   }
 }
 
@@ -405,7 +421,7 @@ function exportTrack() {
   const data = { type: 'FeatureCollection', features: segments.map((segment, index) => ({
     type: 'Feature', properties: { name: track.name, segment: index + 1,
       ...(track.source ? {publisher:track.source.publisher, source:track.source.link, source_record:track.recordId,
-        license:track.source.license_link, retrieved:track.source.retrieved, facility:track.facility, suggested:track.suggested} : {}) },
+        license:track.source.license_link, retrieved:track.source.retrieved, facility:track.facility, published_status:track.status || null, suggested:track.suggested} : {}) },
     geometry: { type: 'LineString', coordinates: segment.map(point => [point.lon, point.lat]) },
   })) };
   download(new Blob([JSON.stringify(data, null, 2)], {type:'application/geo+json'}), 'trailglass-track.geojson');
@@ -417,7 +433,7 @@ el('query').addEventListener('input', () => {
   queryTimer = setTimeout(applyFilters, 140);
 });
 for (const id of ['type', 'surface', 'suggested-toggle']) el(id).addEventListener('change', () => applyFilters());
-el('region').addEventListener('change', loadRegion);
+el('region').addEventListener('change', () => loadRegion());
 el('fit').addEventListener('click', fitResults);
 el('tiles').addEventListener('change', () => { streetsPreferred = el('tiles').checked; toggleTiles(); });
 toggleTiles();
@@ -432,7 +448,7 @@ el('gpx-file').addEventListener('change', event => {
   if (!file) return;
   if (file.size > 20 * 1024 * 1024) {
     fileLoad++;
-    el('gpx-status').textContent = 'Choose a GPX file under 20 MB.';
+    importMessage('Choose a GPX file under 20 MB.');
     return;
   }
   openTrack(file.text());
@@ -452,4 +468,8 @@ el('clear').addEventListener('click', () => {
   fileLoad++;
   setTrack(null);
 });
-loadRegion();
+const link = new URLSearchParams(location.search);
+const validRegion = Object.hasOwn(regions, link.get('region'));
+if (validRegion) el('region').value = link.get('region');
+loadRegion(validRegion ? link : null);
+if (link.has('region') && !validRegion) el('map-hint').textContent = 'Unknown municipal layer in this link. Choose a layer above.';

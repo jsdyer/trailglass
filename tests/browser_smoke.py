@@ -50,6 +50,8 @@ with sync_playwright() as playwright:
         credit = page.locator("#track-credit").inner_text()
         snapshot = json.loads((root / "dist/data" / (region + ".json")).read_text())
         assert snapshot["source"]["publisher"] in credit
+        shared = page.locator("#track-credit").get_by_role("link", name="Link to this municipal segment").evaluate("a => a.href")
+        assert f"region={region}&segment=" in shared
         with page.expect_download() as download:
             page.locator("#export-gpx").click()
         exported = Path(download.value.path()).read_bytes()
@@ -70,13 +72,27 @@ with sync_playwright() as playwright:
         geo = json.loads(Path(download.value.path()).read_bytes())
         assert [f["geometry"]["coordinates"] for f in geo["features"]] == lines
         assert all(f["properties"]["source_record"] == record for f in geo["features"])
-        page.locator("#clear").click()
+        status = original["properties"].get("status")
+        if status:
+            assert status in description and status in credit
+            assert geo["features"][0]["properties"]["published_status"] == status
+        page.goto(shared)
+        page.get_by_role("button", name="Inspect and export segment").click()
+        assert "record " + record + " ·" in page.locator("#track-credit").inner_text()
+        page.select_option("#region", "langley" if region != "langley" else "vancouver")
+        assert page.locator("#gpx-output").is_hidden()
         page.locator("#gpx-file").set_input_files({"name":"roundtrip.gpx", "mimeType":"application/gpx+xml", "buffer":exported})
         page.locator("#gpx-output").wait_for()
         assert page.locator("#track-credit").is_hidden() and page.locator("#export-gpx").is_hidden()
         assert original["properties"]["name"] in page.locator("#gpx-status").inner_text()
         assert page.locator("#tiles").is_disabled() and not page.locator("#map .leaflet-tile").count()
+        page.locator("#gpx-file").set_input_files({"name":"bad.gpx", "mimeType":"application/gpx+xml", "buffer":b"bad"})
+        page.wait_for_function("document.querySelector('#gpx-status').textContent.includes('still refer to')")
+        assert original["properties"]["name"] in page.locator("#gpx-status").inner_text()
         page.locator("#clear").click()
+        page.goto(shared.replace("&name=", "&name=changed-"))
+        page.wait_for_function("document.querySelector('#summary').textContent.includes('unavailable in this snapshot')")
+        assert page.locator(".segment-pop").count() == 0
         assert page.locator("#tiles").is_checked()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
