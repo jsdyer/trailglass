@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Find municipal cycling routes and trails in Vancouver, the Township of Langley, and Halifax, or inspect a Garmin GPX track privately.">
+<meta name="description" content="Find municipal cycling routes and trails in Vancouver, the Township of Langley, Toronto and Halifax, or inspect a Garmin GPX track privately.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://api.weather.gc.ca https://api.open511.gov.bc.ca; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://www.trailforks.com">
-<title>BC Trail Conditions and GPX Route Viewer · CoolCode</title>
+<title>Municipal Trail Maps and Private GPX Viewer · CoolCode</title>
 <link rel="stylesheet" href="./vendor/leaflet.css">
 <link rel="stylesheet" href="./style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <meta property="og:title" content="Trailglass · Municipal trail maps and GPX viewer">
-<meta property="og:description" content="Explore routes in Vancouver, the Township of Langley and Halifax. Download a mapped segment or open your own GPX in the browser to inspect distance, elevation and steep sections.">
+<meta property="og:description" content="Explore routes in Vancouver, the Township of Langley, Toronto and Halifax. Download a mapped segment or open your own GPX in the browser to inspect distance, elevation and steep sections.">
 <meta property="og:url" content="https://coolcode.ca/trailglass/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CoolCode">
@@ -28,7 +28,7 @@
 <div class="section-head"><h2 id="explore-title">Find a route</h2><a href="#gpx">Open a GPX track ↓</a></div>
 <div class="control-fields">
 <div><label for="region">Municipal layer</label><select id="region">
-<option value="vancouver">Vancouver, BC</option><option value="langley">Township of Langley, BC</option><option value="halifax">Halifax, NS</option>
+<option value="vancouver">Vancouver, BC</option><option value="langley">Township of Langley, BC</option><option value="toronto">Toronto, ON</option><option value="halifax">Halifax, NS</option>
 </select></div>
 <div><label for="query">Route or street</label><input id="query" type="search" placeholder="Try Central Valley" spellcheck="false" maxlength="160"></div>
 <div><label for="type">Facility type</label><select id="type"><option value="">All facility types</option></select></div>
@@ -83,13 +83,13 @@
 </section>
 <details class="data-note">
 <summary>Sources and map limitations</summary>
-<p>Routes are municipal line segments. They show mapped features, and some Halifax lines are suggested routes. Langley’s layer includes trails with different uses. Check local signage, current conditions and access rules before riding.</p>
+<p>Routes are municipal line segments. They show mapped features, and some Halifax lines are suggested routes. Toronto lists both facility types when sides differ. Langley’s layer includes trails with different uses. Check local signage, current conditions and access rules before riding.</p>
 <p id="layers-source">Municipal source details load when a layer is selected.</p>
 <p><a href="./vendor/LEAFLET-LICENSE">Leaflet licence</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap">Report a background map issue</a></p>
 </details>
 </div>
 </main>
-<footer class="wrap foot"><p>Trailglass · CoolCode.ca</p><p>Vancouver · Township of Langley · Halifax</p> <a href="https://coolcode.ca/report/?tool=trailglass" referrerpolicy="no-referrer">Report an issue</a></footer>
+<footer class="wrap foot"><p>Trailglass · CoolCode.ca</p><p>Vancouver · Township of Langley · Toronto · Halifax</p> <a href="https://coolcode.ca/report/?tool=trailglass" referrerpolicy="no-referrer">Report an issue</a></footer>
 <noscript>Enable JavaScript to use the trail map and GPX inspector.</noscript>
 <script src="./vendor/leaflet.js"></script>
 <script type="module" src="./app.mjs"></script>

@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 gpx_ns = {"g": "http://www.topografix.com/GPX/1/1"}
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-    for width, region in [(1200, "vancouver"), (390, "halifax"), (1200, "langley")]:
+    for width, region in [(1200, "vancouver"), (390, "halifax"), (360, "toronto"), (1200, "langley")]:
         page = browser.new_page(viewport={"width": width, "height": 900}, accept_downloads=True)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -39,6 +39,11 @@ with sync_playwright() as playwright:
             page.locator("#ride-roads").filter(has_text="source is unavailable").wait_for()
         page.locator("#region").select_option(region)
         page.locator("#results .segment").first.wait_for()
+        if region == "toronto":
+            page.locator("#query").fill("Martin Goodman")
+            page.select_option("#type", "Multi-Use Trail")
+            page.locator("#results .segment").filter(has_text="Martin Goodman").first.wait_for()
+            assert page.locator("#results .segment").count() >= 2
         page.locator("#tile-notice").wait_for()
         page.unroute("https://tile.openstreetmap.org/**")
         tile = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#cadfc9"/></svg>'
@@ -105,4 +110,4 @@ with sync_playwright() as playwright:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
         page.close()
-print("Verified municipal source geometry, attribution, GPX/GeoJSON export and local GPX round trips in all three regions.")
+print("Verified municipal source geometry, attribution, GPX/GeoJSON export and local GPX round trips in all municipal layers.")

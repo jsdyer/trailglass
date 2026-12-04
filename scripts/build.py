@@ -22,7 +22,14 @@ HALIFAX = ("https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/ArcGIS/rest/services/"
 LIBRARY = "https://registry.npmjs.org/leaflet/-/leaflet-1.9.4.tgz"
 INTEGRITY = "nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA=="
 SUGGESTED = {"BRLOCALRD", "BRMAINRD", "SCDAYLP", "HELPCONN"}
+TORONTO = "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_show"
 SOURCES = {
+    "toronto": {
+        "name": "Toronto", "publisher": "City of Toronto",
+        "title": "Toronto Cycling Network", "link": "https://open.toronto.ca/dataset/cycling-network/",
+        "license": "Contains information licensed under the Open Government Licence – Toronto",
+        "license_link": "https://open.toronto.ca/open-data-licence/",
+    },
     "vancouver": {
         "name": "Vancouver", "publisher": "City of Vancouver",
         "title": "Vancouver Bikeways", "link": "https://opendata.vancouver.ca/explore/dataset/bikeways/",
@@ -114,7 +121,34 @@ def arcgis(base, fields):
     return as_day(meta.get("editingInfo", {}).get("dataLastEditDate")), rows, domains
 
 
+def toronto():
+    # The catalogue also offers a projected file and a datastore export.
+    resources = api(TORONTO, id="cycling-network")["result"]["resources"]
+    resource, = [r for r in resources if r["url"].endswith("/cycling-network-4326.geojson")]
+    payload = json.loads(download(resource["url"]))
+    rows = payload["features"]
+    ids = [row["properties"]["SEGMENT_ID"] for row in rows]
+    if payload.get("type") != "FeatureCollection" or len(ids) < 1200 or None in ids or len(set(ids)) != len(ids):
+        raise ValueError("Incomplete or ambiguous Toronto cycling network")
+    return datetime.fromisoformat(resource["last_modified"]).date().isoformat(), rows, {}
+
+
+def toronto_text(value):
+    text = (value or "").strip()
+    return "" if text.lower() in {"&lt;null&gt;", "<null>", "null"} else text
+
+
 def properties(region, raw, domains):
+    if region == "toronto":
+        # A segment can have different facilities on opposite sides. Neither
+        # high nor low order tells us which side, so keep both searchable.
+        kinds = [toronto_text(raw[k]) for k in ("INFRA_HIGHORDER", "INFRA_LOWORDER")]
+        types = list(dict.fromkeys(filter(None, kinds))) or ["Unclassified"]
+        ends = [toronto_text(raw.get(k)) for k in ("FROM_STREET", "TO_STREET")]
+        return {"id": str(raw["SEGMENT_ID"]), "name": toronto_text(raw["STREET_NAME"]) or "Unnamed bikeway",
+                "street": " – ".join(filter(None, ends)), "type": " / ".join(types), "types": types,
+                "surface": toronto_text(raw.get("SURFACE"))}
+
     if region == "vancouver":
         return {
             "id": str(raw["object_id"]), "name": raw.get("bike_route_name") or raw.get("street_name") or "Unnamed bikeway",
@@ -133,6 +167,8 @@ def properties(region, raw, domains):
 def collect(region):
     if region == "vancouver":
         source_day, rows, domains = vancouver()
+    elif region == "toronto":
+        source_day, rows, domains = toronto()
     elif region == "langley":
         source_day, rows, domains = arcgis(LANG, ("OBJECTID", "TrailName"))
     else:

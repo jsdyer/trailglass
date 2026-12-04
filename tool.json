@@ -1,7 +1,7 @@
 {
   "id": "trailglass",
   "title": "Trailglass",
-  "description": "Explore municipal trails and private GPX rides, with BC rainfall, road events and official Trailforks condition widgets.",
+  "description": "Explore trails and cycling routes in Vancouver, the Township of Langley, Toronto and Halifax. Inspect a private GPX track or download a mapped segment.",
   "category": "places",
   "tags": [
     "langley",
@@ -16,7 +16,9 @@
     "rainfall",
     "Trailforks",
     "DriveBC",
-    "trail conditions"
+    "trail conditions",
+    "toronto",
+    "ontario"
   ],
   "icon": "bike",
   "url": "/trailglass/",
@@ -25,7 +27,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Municipal geometry and local GPX tracks; optional terrain estimates, ECCC precipitation/forecasts, DriveBC events and official Trailforks widgets load on request.",
+    "detail": "Municipal maps for four areas. BC riding conditions and optional terrain estimates load on request. GPX files stay in the browser.",
     "probes": [
       {
         "url": "https://coolcode.ca/trailglass/data/status.json",

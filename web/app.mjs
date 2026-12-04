@@ -7,6 +7,7 @@ const L = window.L;
 const regions = {
   vancouver: { center: [49.266, -123.12], zoom: 12, query: 'Try Central Valley' },
   langley: { center: [49.1, -122.58], zoom: 11, query: 'Try Derby Hills' },
+  toronto: { center: [43.67, -79.39], zoom: 11, query: 'Try Martin Goodman' },
   halifax: { center: [44.67, -63.6], zoom: 11, query: 'Try Chain of Lakes' },
 };
 const colors = { published: '#2a664b', suggested: '#a94e21', selected: '#195a9b', track: '#7642a0' };
@@ -201,7 +202,7 @@ function applyFilters(fit = false) {
   picked = null;
   syncMunicipalAddress();
   filtered = data.features.filter(({ properties: props }) =>
-    (!type || props.type === type) && (!surface || props.surface === surface) &&
+    (!type || (props.types ?? [props.type]).includes(type)) && (!surface || props.surface === surface) &&
     (showSuggested || !props.suggested) &&
     (!query || [props.name, props.street, props.type].filter(Boolean).join(' ').toLocaleLowerCase('en-CA').includes(query)));
   updateMappedButton(filtered[0]);
@@ -216,7 +217,7 @@ function applyFilters(fit = false) {
 }
 
 function picker(id, key, label) {
-  const options = [...new Set(data.features.map(feature => feature.properties[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const options = [...new Set(data.features.flatMap(({properties: p}) => key === 'type' && p.types ? p.types : [p[key]]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   el(id).replaceChildren(new Option(label, ''), ...options.map(option => new Option(option, option)));
   return options.length;
 }
