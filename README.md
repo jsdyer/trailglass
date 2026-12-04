@@ -1,10 +1,11 @@
 # Trailglass
 
-A static map and private GPX inspector for municipal routes in Vancouver, the Township of Langley, Toronto and Halifax. Search by route name, street or type. Vancouver adds a filter for reported surfaces. Halifax suggested routes use an orange dashed line and have a toggle. Select a result to fit the map to that segment.
+A static map and private GPX inspector for municipal routes across nine municipalities in British Columbia, Ontario and Nova Scotia. Search by route, street, type, surface or record ID. Halifax suggested routes use an orange dashed line and have a toggle. Select a result to fit the map to that segment.
 
 ## Inspect and download mapped segments
 
 <!-- coolcode:guide -->
+Browse nine municipal guides for example segments. Try Bear Creek Park in Surrey, Red Hill Valley in Hamilton or Iron Horse in Kitchener. In Saanich, choose a surface, zoom to a neighbourhood and select **Search this map area**. Waterloo adds cycling streets such as Keats Way.
 Try Martin Goodman in Toronto and filter to multi-use trails. Select a municipal segment or open a local GPX to inspect distance, recorded elevations and steep sections. You can explicitly send up to 100 sampled coordinates for a separate Open-Meteo terrain profile. The roughly 90 m terrain model does not replace recorded elevations and can miss bridges, tunnels and small climbs.
 For BC riding regions, **Before you ride** loads recent ECCC station precipitation, dated regional forecasts and DriveBC road events. Trailforks status and report widgets load separately when requested.
 <!-- /coolcode:guide -->
@@ -13,11 +14,25 @@ Try [Derby Hills Trail in Langley](https://coolcode.ca/trailglass/?region=langle
 
 For example, search Vancouver for Central Valley and open a segment. Choose **Inspect and export segment** in its map popup to see its mapped length and point count. **Download mapped segment GPX** saves its lines to a GPX 1.1 track. Disconnected parts remain separate. The GPX also records the dataset, municipal record ID, snapshot date, licence and whether Halifax marks a line as suggested. Its coordinates describe one published feature. Time and elevation only appear for imported files that supply those measurements. Downloading the GeoJSON also preserves municipal provenance.
 
+## Municipal guides
+
+[Browse all nine areas](https://coolcode.ca/trailglass/areas/). The weekly build creates a guide for each layer, with example links, facility and surface counts, the municipal edit date when available, and the retrieval date. The child sitemap is at [sitemap.xml](https://coolcode.ca/trailglass/sitemap.xml). A map-area search keeps segments whose bounding boxes overlap the selected view. It stays fixed until you repeat or clear it. The bounds stay in the browser.
+
+The new municipal layers use the same weekly job, dated cache and aggregate status probe. The importer checks ArcGIS record counts and unique object IDs before mapping, then checks coordinates against a broad local extent. The source edit date can be years earlier than retrieval. Municipal object IDs can change across editions. Use each guide for current examples.
+
+- [Surrey](https://coolcode.ca/trailglass/areas/surrey/) includes park paths and access features. The city repeats some facilities. Rows with the same facility ID and identical source geometry share one displayed line and a comma-separated list of source IDs. Multiple reported types and surfaces remain filterable. Other overlaps can remain.
+- [Saanich](https://coolcode.ca/trailglass/areas/saanich/) supplies facility IDs and surfaces without trail names. Search the map area or use the surface filter.
+- [Hamilton](https://coolcode.ca/trailglass/areas/hamilton/) includes alternate names, regional trail flags and published status.
+- [Kitchener](https://coolcode.ca/trailglass/areas/kitchener/) includes streets, both published route names, pathway classifications and features such as bridges.
+- [Waterloo](https://coolcode.ca/trailglass/areas/waterloo/) covers cycling infrastructure, including mixed-traffic streets.
+
+Counts describe displayed features. A named trail may span many features. Local access rules and closures can change independently of a published status.
+
 ## Build and test
 
 1. Run `python3 scripts/build.py` to download and validate municipal snapshots, trim their geometry fields and bundle Leaflet locally in `dist/`.
-2. Run `node --test tests/*.test.mjs` to test distance and activity statistics.
-3. Serve with `python3 -m http.server 8000 --directory dist` for a local preview.
+2. Run `python3 -m unittest discover -s tests` for municipal transformations and `node --test tests/*.test.mjs` to test distance and activity statistics.
+3. Serve with `python3 -m http.server 8000 --directory dist` for a local preview. With Playwright and Chromium installed, run `python3 tests/browser_smoke.py http://127.0.0.1:8000/` against it. Set `CHROMIUM_PATH` for an installed executable.
 
 The build keeps dated extracts under `.cache/` and reuses them if a subsequent download fails. Use `--offline` with existing extracts. Attribution and both source and retrieval dates are displayed when available.
 
@@ -27,6 +42,11 @@ The build keeps dated extracts under `.cache/` and reuses them if a subsequent d
 - [Township of Langley Trails](https://data-tol.opendata.arcgis.com/datasets/db1c6b25041447f19b0bc7a0fa4e4f82_0), [Open Government Licence – Township of Langley](https://www.tol.ca/en/connect/open-data-licence.aspx).
 - [Halifax Regional Municipality Bike Infrastructure and Suggested Routes](https://data-hrm.hub.arcgis.com/datasets/HRM::bike-infrastructure-and-suggested-routes), [HRM Open Data Licence](https://data-hrm.hub.arcgis.com/pages/open-data-licence).
 - [City of Toronto Cycling Network](https://open.toronto.ca/dataset/cycling-network/). Contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/). The build selects the geographic GeoJSON export and uses municipal segment IDs. Search includes the two endpoints. Where Toronto lists different facility types, either type matches the filter. The order does not identify which side has which facility.
+- [Surrey Trails and Paths](https://www.arcgis.com/home/item.html?id=2b51845fb4a94162acd34099638c444c). [Contains information licensed under the Open Government License – City of Surrey](https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708).
+- [Saanich Trails](https://www.arcgis.com/home/item.html?id=9f92279891a3447d9f287939e2890d80). [Contains information licenced under the Open Government Licence – District of Saanich](https://www.arcgis.com/home/item.html?id=9f92279891a3447d9f287939e2890d80).
+- [Hamilton Trails](https://www.arcgis.com/home/item.html?id=8299d8b7310f481784c1cf82df43ddee). [Contains public sector Data made available under the City of Hamilton’s Open Data Licence](https://www.hamilton.ca/city-initiatives/strategies-actions/open-data-licence-terms-and-conditions).
+- [Kitchener Trails](https://www.arcgis.com/home/item.html?id=9c7082ba9a5b423690160de3d16f9ff4). [Contains information licensed under the Open Government Licence - The Corporation of the City of Kitchener](https://www.arcgis.com/home/item.html?id=9c7082ba9a5b423690160de3d16f9ff4).
+- [Waterloo Cycling Infrastructure](https://www.arcgis.com/home/item.html?id=416741dbcb40451899b84ca7e10a80ee). [Contains information provided by the City of Waterloo under licence](https://data.waterloo.ca/pages/open-data-licence).
 - [Leaflet](https://leafletjs.com/) is pinned and bundled under the BSD 2-Clause licence. The default street background uses [OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) with on-map attribution.
 
 Trail line geometry shows source-mapped segments with approximate positions. Township of Langley trails vary in allowed use. The map provides exploration and links to source records. Cycling access, temporary closures and turn-by-turn navigation need separate information.

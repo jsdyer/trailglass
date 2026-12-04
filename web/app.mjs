@@ -5,6 +5,11 @@ import {sampleTerrain,terrainProfile,gradeSections} from './terrain.mjs';
 const el = id => document.getElementById(id);
 const L = window.L;
 const regions = {
+  surrey: { center: [49.12,-122.82], zoom: 11, query: 'Try Bear Creek Park' },
+  saanich: { center: [48.49,-123.38], zoom: 12, query: 'Try Bare Earth or a facility ID' },
+  hamilton: { center: [43.25,-79.88], zoom: 11, query: 'Try Red Hill Valley' },
+  kitchener: { center: [43.45,-80.49], zoom: 12, query: 'Try Iron Horse' },
+  waterloo: { center: [43.47,-80.53], zoom: 12, query: 'Try Keats Way' },
   vancouver: { center: [49.266, -123.12], zoom: 12, query: 'Try Central Valley' },
   langley: { center: [49.1, -122.58], zoom: 11, query: 'Try Derby Hills' },
   toronto: { center: [43.67, -79.39], zoom: 11, query: 'Try Martin Goodman' },
@@ -20,6 +25,8 @@ let data;
 let filtered = [];
 let picked = null;
 let routeLayer;
+let areaLimit=null;
+const boundsCache=new WeakMap();
 let gpxLayer;
 let track;
 let terrainRequest=0;
@@ -192,6 +199,22 @@ function fitResults() {
   }
 }
 
+function inArea(feature) {
+  if (!areaLimit) return true;
+  if (!boundsCache.has(feature)) {
+    const g=feature.geometry;
+    const points=g.type==='LineString' ? g.coordinates : g.coordinates.flat();
+    boundsCache.set(feature,L.latLngBounds(points.map(([lng,lat])=>[lat,lng])));
+  }
+  return areaLimit.intersects(boundsCache.get(feature));
+}
+
+function limitTo(bounds) {
+  areaLimit=bounds;
+  el('clear-map').hidden=!bounds;
+  el('area-limit').textContent=bounds?'Showing segments whose bounds overlap the chosen area. Search again after moving the map.':'';
+}
+
 function applyFilters(fit = false) {
   // A type or surface change already applies the pending search text. A second
   // render from its timer would close a segment the visitor just opened.
@@ -204,10 +227,10 @@ function applyFilters(fit = false) {
   visibleLimit = resultLimit;
   picked = null;
   syncMunicipalAddress();
-  filtered = data.features.filter(({ properties: props }) =>
-    (!type || (props.types ?? [props.type]).includes(type)) && (!surface || props.surface === surface) &&
+  filtered = data.features.filter(feature => inArea(feature)).filter(({ properties: props }) =>
+    (!type || (props.types ?? [props.type]).includes(type)) && (!surface || (props.surfaces ?? [props.surface]).includes(surface)) &&
     (showSuggested || !props.suggested) &&
-    (!query || [props.name, props.street, props.type].filter(Boolean).join(' ').toLocaleLowerCase('en-CA').includes(query)));
+    (!query || [props.name, props.street, props.type, props.surface, props.id].filter(Boolean).join(' ').toLocaleLowerCase('en-CA').includes(query)));
   updateMappedButton(filtered[0]);
   const count = number(filtered.length);
   const suggested = filtered.filter(item => item.properties.suggested).length;
@@ -220,7 +243,7 @@ function applyFilters(fit = false) {
 }
 
 function picker(id, key, label) {
-  const options = [...new Set(data.features.flatMap(({properties: p}) => key === 'type' && p.types ? p.types : [p[key]]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const options = [...new Set(data.features.flatMap(({properties: p}) => p[key+'s'] ?? [p[key]]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   el(id).replaceChildren(new Option(label, ''), ...options.map(option => new Option(option, option)));
   return options.length;
 }
@@ -229,6 +252,8 @@ async function loadRegion(link = null) {
   const region = el('region').value;
   clearTimeout(queryTimer);
   const version = ++regionLoad;
+  limitTo(null);
+  el('area-note').replaceChildren();
   if (!link) syncMunicipalAddress();
   if (track?.source) setTrack(null);
   data = null;
@@ -263,6 +288,8 @@ async function loadRegion(link = null) {
     el('suggested-filter').hidden = !suggestions;
     el('suggested-key').hidden = !suggestions;
     showSource(data.source);
+    el('area-note').replaceChildren(data.source.note ? data.source.note+' ' : '',
+      anchor(data.source.name+' examples and source dates','./areas/'+region+'/'));
     applyFilters(true);
     el('fit').disabled = false;
     if (link?.has('segment')) {
@@ -455,7 +482,7 @@ function exportTrack() {
   const data = { type: 'FeatureCollection', features: segments.map((segment, index) => ({
     type: 'Feature', properties: { name: track.name, segment: index + 1,
       ...(track.source ? {publisher:track.source.publisher, source:track.source.link, source_record:track.recordId,
-        license:track.source.license_link, retrieved:track.source.retrieved, facility:track.facility, published_status:track.status || null, suggested:track.suggested} : {}) },
+        license:track.source.license_link, attribution:track.source.license, surface:track.surface || null, retrieved:track.source.retrieved, facility:track.facility, published_status:track.status || null, suggested:track.suggested} : {}) },
     geometry: { type: 'LineString', coordinates: segment.map(point => [point.lon, point.lat]) },
   })) };
   download(new Blob([JSON.stringify(data, null, 2)], {type:'application/geo+json'}), 'trailglass-track.geojson');
@@ -469,6 +496,8 @@ el('query').addEventListener('input', () => {
 for (const id of ['type', 'surface', 'suggested-toggle']) el(id).addEventListener('change', () => applyFilters());
 el('region').addEventListener('change', () => loadRegion());
 el('fit').addEventListener('click', fitResults);
+el('limit-map').addEventListener('click',()=>{limitTo(map.getBounds());applyFilters();});
+el('clear-map').addEventListener('click',()=>{limitTo(null);applyFilters();el('limit-map').focus();});
 el('tiles').addEventListener('change', () => { streetsPreferred = el('tiles').checked; toggleTiles(); });
 toggleTiles();
 el('more').addEventListener('click', () => {

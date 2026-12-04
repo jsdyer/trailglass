@@ -13,6 +13,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import json
 import math
+import municipal
+import areas
 
 ROOT = Path(__file__).resolve().parents[1]
 VAN = "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/bikeways"
@@ -48,6 +50,7 @@ SOURCES = {
     },
 }
 
+SOURCES.update(municipal.sources())
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -103,10 +106,10 @@ def vancouver():
     return source["modified"][:10], rows, {}
 
 
-def arcgis(base, fields):
+def arcgis(base, fields, batch=500):
     meta = api(base, f="json")
     count = api(base + "/query", f="json", where="1=1", returnCountOnly="true")["count"]
-    page = min(500, meta["maxRecordCount"])
+    page = min(batch, meta["maxRecordCount"])
     rows = []
     for offset in range(0, count, page):
         group = api(base + "/query", f="geojson", where="1=1", outSR=4326,
@@ -165,7 +168,10 @@ def properties(region, raw, domains):
 
 
 def collect(region):
-    if region == "vancouver":
+    if region in municipal.LAYERS:
+        base, fields, *_ = municipal.LAYERS[region]
+        source_day, rows, domains = arcgis(base, ["OBJECTID", *fields.split()], batch=1500)
+    elif region == "vancouver":
         source_day, rows, domains = vancouver()
     elif region == "toronto":
         source_day, rows, domains = toronto()
@@ -177,15 +183,26 @@ def collect(region):
         if not source_day and edits:
             source_day = as_day(max(edits))
     keep = []
-    for feature in rows:
-        geometry = line_geometry(feature.get("geometry"))
+    groups = (municipal.grouped(region, rows) if region in municipal.LAYERS else
+              ((row.get("geometry"), [row["properties"]]) for row in rows))
+    total = 0
+    for raw_geometry, records in groups:
+        total += 1
+        geometry = line_geometry(raw_geometry)
         if geometry:
-            prop = {key: value for key, value in properties(region, feature["properties"], domains).items() if value}
+            if region in municipal.LAYERS:
+                municipal.check_bounds(region, geometry)
+                values = municipal.properties(region, records)
+            else:
+                values = properties(region, records[0], domains)
+            prop = {key: value for key, value in values.items() if value}
             keep.append({"type": "Feature", "properties": prop, "geometry": geometry})
-    if not keep or len(keep) < len(rows) * .9:
+    if not keep or len(keep) < total * .9:
         raise ValueError(f"{region}: source geometry is missing")
+    if len({f["properties"]["id"] for f in keep}) != len(keep):
+        raise ValueError(f"{region}: duplicate segment identifier")
     return {"type": "FeatureCollection", "features": keep,
-            "source": {**SOURCES[region], "updated": source_day, "retrieved": timestamp()}}
+            "source": {**SOURCES[region], "updated": source_day, "retrieved": timestamp(), "source_rows": len(rows)}}
 
 
 def get_region(region, cache, offline):
@@ -243,6 +260,7 @@ def main():
             "segments": len(data["features"]),
         }
         print(f"{region}: {len(data['features'])} segments")
+    areas.publish(dist, dict(zip(SOURCES, regions)))
     # A fallback can retain a different retrieval date for each region.
     summary = {
         "oldest_retrieval": min(entry["retrieved_at"] for entry in region_status.values()),

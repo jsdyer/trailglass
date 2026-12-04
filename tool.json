@@ -1,7 +1,7 @@
 {
   "id": "trailglass",
   "title": "Trailglass",
-  "description": "Explore trails and cycling routes in Vancouver, the Township of Langley, Toronto and Halifax. Inspect a private GPX track or download a mapped segment.",
+  "description": "Explore nine Canadian municipal trail and cycling maps. Search a map area, compare surfaces, download a segment or inspect a private GPX track.",
   "category": "places",
   "tags": [
     "langley",
@@ -18,7 +18,13 @@
     "DriveBC",
     "trail conditions",
     "toronto",
-    "ontario"
+    "ontario",
+    "Surrey",
+    "Saanich",
+    "Hamilton",
+    "Kitchener",
+    "Waterloo",
+    "British Columbia"
   ],
   "icon": "bike",
   "url": "/trailglass/",
@@ -27,7 +33,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Municipal maps for four areas. BC riding conditions and optional terrain estimates load on request. GPX files stay in the browser.",
+    "detail": "Municipal maps for nine areas in BC, Ontario and Nova Scotia. BC riding conditions and optional terrain estimates load on request. GPX files stay in the browser.",
     "probes": [
       {
         "url": "https://coolcode.ca/trailglass/data/status.json",
@@ -35,7 +41,7 @@
           "oldest_retrieval"
         ],
         "label": "Oldest source retrieved",
-        "value": "2026-11-18",
+        "value": "2026-12-04",
         "count_at": {
           "path": [
             "regions"
@@ -44,9 +50,13 @@
           "measure": "sum",
           "field": "segments"
         },
-        "count": 6236
+        "count": 24689
       }
     ],
     "cadence": "Weekly"
+  },
+  "result_directory": {
+    "path": "areas/",
+    "title": "Municipal trail and cycling maps"
   }
 }

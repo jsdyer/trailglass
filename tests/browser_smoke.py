@@ -12,7 +12,9 @@ root = Path(__file__).resolve().parents[1]
 gpx_ns = {"g": "http://www.topografix.com/GPX/1/1"}
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-    for width, region in [(1200, "vancouver"), (390, "halifax"), (360, "toronto"), (1200, "langley")]:
+    for width, region in [(1200, "vancouver"), (390, "halifax"), (360, "toronto"), (1200, "langley"),
+                          (390, "surrey"), (360, "saanich"), (1200, "hamilton"),
+                          (390, "kitchener"), (1200, "waterloo")]:
         page = browser.new_page(viewport={"width": width, "height": 900}, accept_downloads=True)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -44,6 +46,16 @@ with sync_playwright() as playwright:
             page.select_option("#type", "Multi-Use Trail")
             page.locator("#results .segment").filter(has_text="Martin Goodman").first.wait_for()
             assert page.locator("#results .segment").count() >= 2
+        example = {"surrey":"Bear Creek Park", "hamilton":"Red Hill Valley", "saanich":"Bare Earth",
+                   "kitchener":"Iron Horse", "waterloo":"Keats Way"}.get(region)
+        if example:
+            page.locator("#query").fill(example)
+            # Wait for the debounced filter even if an initial result already matches.
+            snapshot_rows = json.loads((root / "dist/data" / (region + ".json")).read_text())["features"]
+            count = sum(example.lower() in " ".join(row["properties"].get(k,"") for k in
+                        ("name","street","type","surface","id")).lower() for row in snapshot_rows)
+            page.locator("#summary").filter(has_text=f"{count:,} mapped segments").wait_for()
+            page.locator("#results .segment").filter(has_text=example).first.wait_for()
         page.locator("#tile-notice").wait_for()
         page.unroute("https://tile.openstreetmap.org/**")
         tile = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#cadfc9"/></svg>'
@@ -94,12 +106,12 @@ with sync_playwright() as playwright:
         page.locator("#gpx-file").set_input_files({"name":"roundtrip.gpx", "mimeType":"application/gpx+xml", "buffer":exported})
         page.locator("#gpx-output").wait_for()
         assert page.locator("#track-credit").is_hidden() and page.locator("#export-gpx").is_hidden()
-        assert original["properties"]["name"] in page.locator("#gpx-status").inner_text()
+        assert original["properties"]["name"] in page.locator("#gpx-status").text_content()
         assert page.url == public_address
         assert page.locator("#tiles").is_disabled() and not page.locator("#map .leaflet-tile").count()
         page.locator("#gpx-file").set_input_files({"name":"bad.gpx", "mimeType":"application/gpx+xml", "buffer":b"bad"})
         page.locator("#gpx-status").filter(has_text="still refer to").wait_for()
-        assert original["properties"]["name"] in page.locator("#gpx-status").inner_text()
+        assert original["properties"]["name"] in page.locator("#gpx-status").text_content()
         page.locator("#clear").click()
         assert not page.locator("#gpx-facts").text_content()
         assert not page.locator("#recorded-grades").text_content()
@@ -121,6 +133,16 @@ with sync_playwright() as playwright:
                 await new Promise(resolve => setTimeout(resolve, 250));
             }""")
             assert page.get_by_role("button", name="Inspect and export segment").is_visible()
+        page.goto(sys.argv[1]+"areas/"+region+"/")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator('a[href*="segment="]').first.click()
+        page.locator(".segment-pop").wait_for()
+        before = page.locator("#summary").inner_text()
+        page.click("#limit-map")
+        assert page.locator("#clear-map").is_visible()
+        assert page.locator("#summary").inner_text() != before
+        page.click("#clear-map")
+        assert page.locator("#summary").inner_text() == before
         assert not errors, errors
         page.close()
 print("Verified municipal source geometry, attribution, GPX/GeoJSON export and local GPX round trips in all municipal layers.")
