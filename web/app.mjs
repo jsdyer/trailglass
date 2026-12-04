@@ -70,9 +70,33 @@ function style(feature) {
     weight: highlighted ? 6 : 3.3, opacity: highlighted ? 1 : .88, dashArray: properties.suggested ? '6 6' : undefined };
 }
 
+// Only municipal identifiers belong in a shareable address. Never serialize
+// the viewport, typed searches or any part of an imported track.
+function syncMunicipalAddress(properties = null) {
+  const url = new URL(location.href);
+  const region = el('region').value;
+  if (properties || region !== 'vancouver') url.searchParams.set('region', region);
+  else url.searchParams.delete('region');
+  for (const key of ['segment','name']) url.searchParams.delete(key);
+  if (properties) {
+    url.searchParams.set('segment', properties.id);
+    url.searchParams.set('name', properties.name);
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
 function segmentLink(id, name) {
   const query = new URLSearchParams({ region: el('region').value, segment: id, name });
-  return anchor('Link to this municipal segment', '?' + query + '#map-title');
+  const link = anchor('Link to this municipal segment', '?' + query + '#map-title');
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const layer = routeLayer?.getLayers().find(item => item.feature.properties.id === id);
+    if (!layer) return;
+    event.preventDefault();
+    selectSegment(layer, true);
+    el('map-title').scrollIntoView({block:'start'});
+  });
+  return link;
 }
 
 function details(feature) {
@@ -92,6 +116,7 @@ function details(feature) {
 
 function selectSegment(layer, fit) {
   picked = layer.feature.properties.id;
+  syncMunicipalAddress(layer.feature.properties);
   updateMappedButton(layer.feature);
   routeLayer.eachLayer(item => { item.setStyle(style(item.feature)); });
   layer.bringToFront();
@@ -112,6 +137,7 @@ function inspectMapped(feature) {
   if (!data || !feature) return;
   fileLoad++;
   map.closePopup();
+  syncMunicipalAddress(feature.properties);
   setTrack(mappedTrack(feature, data.source));
   el('gpx-title').focus({preventScroll:true});
   el('gpx').scrollIntoView({block:'nearest'});
@@ -173,6 +199,7 @@ function applyFilters(fit = false) {
   const showSuggested = el('suggested-toggle').checked;
   visibleLimit = resultLimit;
   picked = null;
+  syncMunicipalAddress();
   filtered = data.features.filter(({ properties: props }) =>
     (!type || props.type === type) && (!surface || props.surface === surface) &&
     (showSuggested || !props.suggested) &&
@@ -196,7 +223,9 @@ function picker(id, key, label) {
 
 async function loadRegion(link = null) {
   const region = el('region').value;
+  clearTimeout(queryTimer);
   const version = ++regionLoad;
+  if (!link) syncMunicipalAddress();
   if (track?.source) setTrack(null);
   data = null;
   filtered = [];
@@ -328,6 +357,7 @@ function setTrack(input) {
   if (!track) {
     el('map-hint').textContent = 'Street tiles from OpenStreetMap show roads and landmarks. They switch off before a local GPX is displayed.';
     el('gpx-status').textContent = 'Load a Garmin or other GPX activity to see distance, recorded ascent, elevation and elapsed time.';
+    for (const id of ['gpx-facts','elevation','recorded-grades','track-credit']) el(id).replaceChildren();
     gpxLayer = null;
     return;
   }

@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+from urllib.parse import urlsplit, parse_qs
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -76,20 +77,27 @@ with sync_playwright() as playwright:
         if status:
             assert status in description and status in credit
             assert geo["features"][0]["properties"]["published_status"] == status
+        assert parse_qs(urlsplit(page.url).query) == parse_qs(urlsplit(shared).query)
+        page.goto("about:blank")
         page.goto(shared)
         page.get_by_role("button", name="Inspect and export segment").click()
         assert "record " + record + " ·" in page.locator("#track-credit").inner_text()
         page.select_option("#region", "langley" if region != "langley" else "vancouver")
         assert page.locator("#gpx-output").is_hidden()
+        assert "segment=" not in page.url
+        public_address = page.url
         page.locator("#gpx-file").set_input_files({"name":"roundtrip.gpx", "mimeType":"application/gpx+xml", "buffer":exported})
         page.locator("#gpx-output").wait_for()
         assert page.locator("#track-credit").is_hidden() and page.locator("#export-gpx").is_hidden()
         assert original["properties"]["name"] in page.locator("#gpx-status").inner_text()
+        assert page.url == public_address
         assert page.locator("#tiles").is_disabled() and not page.locator("#map .leaflet-tile").count()
         page.locator("#gpx-file").set_input_files({"name":"bad.gpx", "mimeType":"application/gpx+xml", "buffer":b"bad"})
         page.locator("#gpx-status").filter(has_text="still refer to").wait_for()
         assert original["properties"]["name"] in page.locator("#gpx-status").inner_text()
         page.locator("#clear").click()
+        assert not page.locator("#gpx-facts").text_content()
+        assert not page.locator("#recorded-grades").text_content()
         page.goto(shared.replace("&name=", "&name=changed-"))
         page.locator("#summary").filter(has_text="unavailable in this snapshot").wait_for()
         assert page.locator(".segment-pop").count() == 0

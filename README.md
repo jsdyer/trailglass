@@ -32,7 +32,7 @@ Trail line geometry shows source-mapped segments with approximate positions. Tow
 
 ## GPX privacy
 
-Your browser reads GPX route and track points. Files, coordinates and calculated statistics stay in the tab. OpenStreetMap receives the public map viewport. Street tiles stay visible for public municipal segments. The app turns them off before fitting an imported GPX and restores your previous choice after returning to a public extent. CoolCode counts page opens by tool ID. Counts exclude GPX details and map locations. Distances use haversine segment lengths. Elevation gain sums positive changes in recorded elevation and is sensitive to sample noise. Elapsed time sums intervals within timed segments, excluding gaps between segments. GPX GeoJSON export includes the local track coordinates.
+Your browser reads GPX route and track points. Files and calculated statistics stay in the tab. Coordinates stay local unless you request the optional terrain estimate, which sends up to 100 sampled coordinates to Open-Meteo. The address bar follows the public municipal layer and selected segment. It excludes local tracks, map bounds and typed searches. OpenStreetMap receives the public map viewport. Street tiles stay visible for public municipal segments. The app turns them off before fitting an imported GPX and restores your previous choice after returning to a public extent. CoolCode counts page opens by tool ID. Counts exclude GPX details and map locations. Distances use haversine segment lengths. Elevation gain sums positive changes in recorded elevation and is sensitive to sample noise. Elapsed time sums intervals within timed segments, excluding gaps between segments. GPX GeoJSON export includes the local track coordinates.
 
 
 ## Added browser workflow
