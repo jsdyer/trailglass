@@ -108,6 +108,19 @@ with sync_playwright() as playwright:
         assert page.locator(".segment-pop").count() == 0
         assert page.locator("#tiles").is_checked()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if region == "toronto":
+            # Exercise the three actions in one turn, then let the 140 ms
+            # search debounce expire. A stale render used to close this popup.
+            page.evaluate("""async () => {
+                const query = document.querySelector('#query'), type = document.querySelector('#type');
+                query.value = 'Martin Goodman';
+                query.dispatchEvent(new Event('input'));
+                type.value = 'Multi-Use Trail';
+                type.dispatchEvent(new Event('change'));
+                document.querySelector('#results .segment').click();
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }""")
+            assert page.get_by_role("button", name="Inspect and export segment").is_visible()
         assert not errors, errors
         page.close()
 print("Verified municipal source geometry, attribution, GPX/GeoJSON export and local GPX round trips in all municipal layers.")

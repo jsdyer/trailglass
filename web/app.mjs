@@ -193,6 +193,9 @@ function fitResults() {
 }
 
 function applyFilters(fit = false) {
+  // A type or surface change already applies the pending search text. A second
+  // render from its timer would close a segment the visitor just opened.
+  clearTimeout(queryTimer);
   if (!data) return;
   const query = el('query').value.trim().toLocaleLowerCase('en-CA');
   const type = el('type').value;
