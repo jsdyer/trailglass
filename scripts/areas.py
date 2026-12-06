@@ -35,7 +35,8 @@ def page(dist, path, title, description, body):
     (target / "index.html").write_text(f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · Trailglass</title><meta name="description" content="{escape(description, quote=True)}">
-<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css"></head>
+<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css"><script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>
+</head>
 <body><main class="wrap area-guide"><nav>{link(prefix, "Trailglass map")} · {link(prefix+"areas/", "All areas")} · {link("/", "CoolCode")}</nav>
 <h1>{escape(title)}</h1><p>{escape(description)}</p>{body}
 <p>Each line represents a mapped segment. A route may contain many segments, and lines may overlap. Check local signs, permissions and closures before travelling.</p>
