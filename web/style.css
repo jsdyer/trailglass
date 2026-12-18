@@ -100,3 +100,4 @@ summary{font-weight:730;cursor:pointer}
 .area-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;list-style:none;padding:0}
 .area-cards li{border:1px solid currentColor;padding:1rem;border-radius:.6rem}
 .area-cards h2{margin:0}
+.segment-pop>a{display:block;padding-top:.45rem;line-height:1.4}.segment-pop button{max-width:100%;white-space:normal}

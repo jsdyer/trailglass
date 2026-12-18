@@ -30,3 +30,15 @@ class MunicipalTests(unittest.TestCase):
             SURFACE=None,TRAIL_TYPE=None)])
         self.assertEqual(p["street"],"Hill · Bruce Trail")
         self.assertEqual(p["type"],"Unclassified")
+
+    def test_langley_offline_attribution_preserves_dates(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from build import get_region
+        with TemporaryDirectory() as temp:
+            source = dict(license="Before", license_link="Old address", retrieved="2026-12-16")
+            (Path(temp) / "langley.json").write_text(json.dumps(dict(source=source)))
+            current = get_region("langley", Path(temp), True)["source"]
+            self.assertEqual(current["retrieved"], source["retrieved"])
+            self.assertEqual(current["license_link"], "https://www.tol.ca/connect/freedom-of-information-and-data-use/open-data-licence")
+            self.assertEqual(current["license"], "Contains information licensed under the Open Government License – Township of Langley")

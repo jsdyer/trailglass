@@ -40,7 +40,7 @@ SOURCES = {
     "langley": {
         "name": "Township of Langley", "publisher": "Township of Langley",
         "title": "Township of Langley Trails", "link": "https://data-tol.opendata.arcgis.com/datasets/db1c6b25041447f19b0bc7a0fa4e4f82_0",
-        "license": "Open Government Licence – Township of Langley", "license_link": "https://www.tol.ca/en/connect/open-data-licence.aspx",
+        "license": "Contains information licensed under the Open Government License – Township of Langley", "license_link": "https://www.tol.ca/connect/freedom-of-information-and-data-use/open-data-licence",
     },
     "halifax": {
         "name": "Halifax", "publisher": "Halifax Regional Municipality",
@@ -218,7 +218,12 @@ def get_region(region, cache, offline):
             if not path.exists():
                 raise
             print(f"{region}: retaining dated local extract after refresh failure: {error}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    cached = json.loads(path.read_text(encoding="utf-8"))
+    # Keep the original snapshot dates even if a licence URL has moved.
+    if region == "langley":
+        for key in ("license", "license_link"):
+            cached["source"][key] = SOURCES[region][key]
+    return cached
 
 
 def vendor(cache, output):

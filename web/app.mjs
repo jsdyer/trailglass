@@ -1,3 +1,4 @@
+import {onTreeWalk} from './walk.mjs';
 import {streetMap} from './streets.mjs';
 import { analyze, geometryDistance, readGpx, mappedTrack, municipalGpx } from './track.mjs';
 import {sampleTerrain,terrainProfile,gradeSections} from './terrain.mjs';
@@ -107,6 +108,10 @@ function segmentLink(id, name) {
   return link;
 }
 
+function treeWalkLink() {
+  return anchor('Tree hunt in Canopy Census ↗', 'https://coolcode.ca/canopycensus/langley/');
+}
+
 function details(feature) {
   const properties = feature.properties;
   const layout = node('div', undefined, 'segment-pop');
@@ -119,6 +124,7 @@ function details(feature) {
   inspect.type = 'button';
   inspect.addEventListener('click', () => inspectMapped(feature));
   layout.append(inspect, segmentLink(properties.id, properties.name));
+  if (onTreeWalk(el('region').value, feature)) layout.append(treeWalkLink());
   return layout;
 }
 
@@ -156,7 +162,10 @@ function renderMap() {
   routeLayer = L.geoJSON(filtered, {
     style,
     onEachFeature(feature, layer) {
-      layer.bindPopup(() => details(feature));
+      layer.bindPopup(() => details(feature), {
+        maxWidth: Math.max(130, Math.min(280, map.getSize().x - 105)),
+        autoPanPaddingTopLeft: [47, 8]
+      });
       layer.on('click', () => selectSegment(layer, false));
     },
   }).addTo(map);
@@ -290,6 +299,14 @@ async function loadRegion(link = null) {
     showSource(data.source);
     el('area-note').replaceChildren(data.source.note ? data.source.note+' ' : '',
       anchor(data.source.name+' examples and source dates','./areas/'+region+'/'));
+    const walk = data.features.find(feature => onTreeWalk(region, feature));
+    if (walk) {
+      const {id, name} = walk.properties;
+      const link = segmentLink(id, name);
+      link.textContent = 'Fort to Fort Trail · 362';
+      el('area-note').append(node('br'), link, ' · ', treeWalkLink(),
+        '. Stay on signed public paths and check closures. Tree records do not establish access.');
+    }
     applyFilters(true);
     el('fit').disabled = false;
     if (link?.has('segment')) {

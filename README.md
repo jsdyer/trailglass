@@ -8,7 +8,11 @@ A static map and private GPX inspector for municipal routes across nine municipa
 Browse nine municipal guides for example segments. Try Bear Creek Park in Surrey, Red Hill Valley in Hamilton or Iron Horse in Kitchener. In Saanich, choose a surface, zoom to a neighbourhood and select **Search this map area**. Waterloo adds cycling streets such as Keats Way.
 Try Martin Goodman in Toronto and filter to multi-use trails. Select a municipal segment or open a local GPX to inspect distance, recorded elevations and steep sections. You can explicitly send up to 100 sampled coordinates for a separate Open-Meteo terrain profile. The roughly 90 m terrain model does not replace recorded elevations and can miss bridges, tunnels and small climbs.
 For BC riding regions, **Before you ride** loads recent ECCC station precipitation, dated regional forecasts and DriveBC road events. Trailforks status and report widgets load separately when requested.
+
+In Langley, open Fort to Fort Trail segment 362 and try the Canopy Census tree hunt. Look from the signed public trail and check current closures. The inventory does not grant access to adjacent land.
 <!-- /coolcode:guide -->
+
+[Fort to Fort Trail · 362](https://coolcode.ca/trailglass/?region=langley&segment=362&name=Fort+to+Fort+Trail#map-title) pairs with a [Canopy Census tree hunt](https://coolcode.ca/canopycensus/langley/). The [Township’s self-guided nature tour](https://web-docs.tol.ca/docs/neighbourhood-nature-tour.pdf) lists this public trail at stop 3. The activity uses one mapped section of the longer trail. Check signs and closures on site. The walk link appears only when the regional layer, record, name and endpoints match the reviewed segment. Recheck the official tour and the Canopy Census snapshot before changing those checks.
 
 Try [Derby Hills Trail in Langley](https://coolcode.ca/trailglass/?region=langley&segment=1&name=Derby+Hills+Trail#map-title). Use **Link to this municipal segment** in a popup or the inspector to share the municipal layer, record ID and name. The link opens the current snapshot and excludes local tracks. Published status travels with municipal exports where available. Check current access with the municipality.
 
@@ -39,7 +43,7 @@ The build keeps dated extracts under `.cache/` and reuses them if a subsequent d
 ## Sources
 
 - [City of Vancouver Bikeways](https://opendata.vancouver.ca/explore/dataset/bikeways/), [Open Government Licence – Vancouver](https://opendata.vancouver.ca/pages/licence/).
-- [Township of Langley Trails](https://data-tol.opendata.arcgis.com/datasets/db1c6b25041447f19b0bc7a0fa4e4f82_0), [Open Government Licence – Township of Langley](https://www.tol.ca/en/connect/open-data-licence.aspx).
+- [Township of Langley Trails](https://data-tol.opendata.arcgis.com/datasets/db1c6b25041447f19b0bc7a0fa4e4f82_0), Contains information licensed under the [Open Government License – Township of Langley](https://www.tol.ca/connect/freedom-of-information-and-data-use/open-data-licence).
 - [Halifax Regional Municipality Bike Infrastructure and Suggested Routes](https://data-hrm.hub.arcgis.com/datasets/HRM::bike-infrastructure-and-suggested-routes), [HRM Open Data Licence](https://data-hrm.hub.arcgis.com/pages/open-data-licence).
 - [City of Toronto Cycling Network](https://open.toronto.ca/dataset/cycling-network/). Contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/). The build selects the geographic GeoJSON export and uses municipal segment IDs. Search includes the two endpoints. Where Toronto lists different facility types, either type matches the filter. The order does not identify which side has which facility.
 - [Surrey Trails and Paths](https://www.arcgis.com/home/item.html?id=2b51845fb4a94162acd34099638c444c). [Contains information licensed under the Open Government License – City of Surrey](https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708).
