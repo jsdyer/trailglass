@@ -7,11 +7,13 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from fold_browser import check as check_fold
 
 root = Path(__file__).resolve().parents[1]
 gpx_ns = {"g": "http://www.topografix.com/GPX/1/1"}
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+    check_fold(browser, sys.argv[1])
     for width, region in [(1200, "vancouver"), (390, "halifax"), (360, "toronto"), (1200, "langley"),
                           (390, "surrey"), (360, "saanich"), (1200, "hamilton"),
                           (390, "kitchener"), (1200, "waterloo")]:

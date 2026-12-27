@@ -61,7 +61,7 @@ def examples(key, features):
 
 def publish(dist, layers):
     cards = []
-    urls = ["areas/"]
+    urls = ["areas/", "route-fold/"]
     for key, data in sorted(layers.items(), key=lambda pair: pair[1]["source"]["name"]):
         source = data["source"]
         features = data["features"]

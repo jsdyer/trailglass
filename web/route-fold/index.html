@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Make a pocket zine from a GPX track or municipal route. Write six stops, trim either end and print eight folding pages on a single sheet.">
+<title>Route Fold · Make a pocket book from a walk · Trailglass</title>
+<link rel="canonical" href="https://coolcode.ca/trailglass/route-fold/">
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="stylesheet" href="./book.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+<nav aria-label="Site"><a href="../">← Trailglass</a><a href="https://coolcode.ca/">CoolCode.ca</a><a href="#fold">How to fold ↓</a></nav>
+<div class="mast"><div><p class="kicker">Field notes &nbsp; / &nbsp; A pocket zine in eight pages</p>
+<h1>Route <i>Fold</i></h1>
+<p class="tagline">Turn a walk into a little book. Write six stops and print them on one sheet.</p>
+<p class="minor" data-coolcode-commitments>No account · No ads · GPX files and edits stay in this tab · <a href="/about/">About CoolCode</a></p></div>
+<img alt="" src="./mark.svg" width="148" height="148"></div>
+</header>
+<main>
+<div class="load">
+  <div class="upload"><input type="file" id="gpx" accept=".gpx,application/gpx+xml,application/xml,text/xml"><label for="gpx">↑ Open GPX</label></div>
+  <button type="button" id="sample" disabled>Try the tree hunt</button>
+  <a href="../#map-title">Choose a mapped trail →</a>
+  <label id="parts" hidden>Track part <select id="part"></select></label>
+</div>
+<p id="status" role="status">Opening the Fort to Fort Trail…</p>
+<noscript>Enable JavaScript to make your booklet. The folding directions below work without it.</noscript>
+<div id="desk" hidden>
+<div class="bench">
+<section class="stage" aria-label="Booklet preview">
+  <div class="toggle" role="group" aria-label="Preview mode">
+   <button id="read" aria-pressed="true">Cover + stop</button><button id="single" aria-pressed="false">Stop only</button><button id="flat" aria-pressed="false">Print layout</button>
+  </div>
+  <div id="preview"></div>
+  <p id="caption"></p>
+</section>
+<section class="editor" aria-label="Edit the booklet">
+  <div class="head"><h2>Make it yours</h2><span id="distance"></span></div>
+  <label for="title">Cover title</label><input type="text" id="title" maxlength="32" autocomplete="off">
+  <label for="subtitle">Place or dedication</label><input type="text" id="subtitle" maxlength="50" autocomplete="off">
+  <p class="legend">Choose a stop to edit</p>
+  <div id="stops" role="group" aria-label="Stops"></div>
+  <div class="head"><label id="where" for="position">Position along the walk</label><output for="position" id="location"></output></div>
+  <input id="position" type="range" min="1" max="600" step="1">
+  <label for="heading">Stop heading</label><input type="text" id="heading" maxlength="32" autocomplete="off">
+  <label for="words">Directions or a memory</label>
+  <textarea id="words" rows="3" maxlength="132" autocomplete="off"></textarea>
+</section>
+</div>
+<section class="trim" aria-label="Edit route">
+  <div><h2>Leave home out</h2><p>Trim both ends in metres. Stops keep their relative positions. Check the new shape and notes before sharing.</p></div>
+  <label>From start<input id="front" type="number" min="0" value="0" step="any"></label>
+  <label>From end<input id="back" type="number" min="0" value="0" step="any"></label>
+  <label class="check"><input type="checkbox" id="reverse"> Reverse walk</label>
+</section>
+<p id="problem" role="alert"></p>
+<section class="make" aria-label="Download a single sheet">
+  <label>Sheet size <select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+  <label class="check"><input type="checkbox" id="mono"> Ink saver</label>
+  <label class="check"><input type="checkbox" id="test"> Numbered test sheet</label>
+  <div class="downloads"><button id="pdf">Save PDF</button><button id="svg">Save SVG</button></div>
+</section>
+<p class="hint" id="printHint">Print the PDF on one side in landscape at actual size. Try a numbered test sheet first.</p>
+<div class="trail" id="record"></div>
+</div>
+<section id="fold">
+  <p class="kicker">One sheet &nbsp; / &nbsp; One cut &nbsp; / &nbsp; No staples</p>
+  <h2>How to fold your book</h2>
+  <div class="steps">
+    <article><svg viewBox="0 0 210 104" aria-hidden="true"><rect x="35" y="7" width="140" height="90" fill="#ffce61"/>
+    <path d="M70 7V97M105 7V97M140 7V97M35 52H175" stroke-dasharray="3 4"/></svg>
+    <h3>1. Make eight panels</h3><p>Fold the long edge to the opposite long edge. Open it. Fold in half the other way, then fold each short edge to the middle. Open flat.</p></article>
+    <article><svg viewBox="0 0 210 104" aria-hidden="true"><rect x="35" y="7" width="140" height="90" fill="#cfc3eb"/>
+    <path d="M70 7V97M105 7V97M140 7V97M35 52H175" stroke-dasharray="3 4"/><path d="M70 52H140" stroke="#a22b23" stroke-width="6"/></svg>
+    <h3>2. Cut a short slit</h3><p>Cut just the solid line between the dots in the centre. To start with scissors, fold short edge to short edge and cut from that fold to the dots. Unfold again.</p></article>
+    <article><svg viewBox="0 0 210 104" aria-hidden="true"><path d="M19 59L61 59L105 23L149 59H191V73H149L105 89L61 73H19Z" fill="#ff8062"/><path d="M61 59L105 79L149 59" fill="none"/><path d="M15 37H48L40 29M48 37L40 45M195 37H162L170 29M162 37L170 45" fill="none"/></svg>
+    <h3>3. Push and wrap</h3><p>Fold lengthwise with the print outside. Push the short ends together so the slit opens into a diamond, then a cross. Wrap page 1 to the front and 8 to the back.</p></article>
+  </div>
+</section>
+<details>
+ <summary>Records, measurements and privacy</summary>
+ <p>Sketches are north up. Open dots mark stops and the bold line shows the current leg. The route is a keepsake. For access and directions check signs and closures on site. A municipal segment can be a suggested route or only part of a trail.</p>
+ <p>Fort to Fort uses the <a href="https://data-tol.opendata.arcgis.com/datasets/db1c6b25041447f19b0bc7a0fa4e4f82_0">Township of Langley Trails</a> snapshot of December 22, 2026, record 305. The <a href="/canopycensus/langley/">Canopy Census tree hunt</a> counted 47 tree records within 30 m of this section on December 18. Its 10 m band is a subset. Prompts are spaced along the walk for fun. They do not mark the position of any particular tree. Only look from the public trail.</p>
+ <p>Contains information licensed under the <a href="https://www.tol.ca/connect/freedom-of-information-and-data-use/open-data-licence">Open Government License – Township of Langley</a>.</p>
+ <p>Distances sum spherical distances between points, excluding height. Each GPX track segment or route is separate. Trims and stop heights interpolate between adjacent points. The sketch simplifies long tracks. The back page plots available heights and leaves gaps. Elevation data may be inaccurate.</p>
+ <p>Open a GPX up to 16 MiB. Files stay in this tab. Reloading discards edits. The PDF and SVG include your visible words, route sketch, distances and any displayed heights. They omit raw geographic coordinates, timestamps and file names. A familiar shape or note may still identify a place. CoolCode counts opens of Trailglass without route details.</p>
+</details>
+</main>
+<footer>By Jeffrey Dyer <a href="https://github.com/jsdyer/trailglass">Source code</a> <a href="/report/?tool=trailglass">Report an issue</a></footer>
+</body></html>

@@ -1,7 +1,7 @@
 {
   "id": "trailglass",
   "title": "Trailglass",
-  "description": "Explore nine Canadian municipal trail and cycling maps. Search a map area, compare surfaces, download a segment or inspect a private GPX track.",
+  "description": "Explore nine Canadian municipal trail and cycling maps. Inspect a GPX locally or print a pocket booklet with six stops.",
   "category": "places",
   "tags": [
     "langley",
@@ -24,7 +24,14 @@
     "Hamilton",
     "Kitchener",
     "Waterloo",
-    "British Columbia"
+    "British Columbia",
+    "Route Fold",
+    "pocket booklet",
+    "tree hunt",
+    "GPX zine",
+    "walking map",
+    "foldable map",
+    "route to SVG"
   ],
   "icon": "bike",
   "url": "/trailglass/",
@@ -58,5 +65,11 @@
   "result_directory": {
     "path": "areas/",
     "title": "Municipal trail and cycling maps"
-  }
+  },
+  "use_cases": [
+    {
+      "path": "route-fold/",
+      "title": "Route Fold · Turn a walk into an eight-page pocket booklet"
+    }
+  ]
 }

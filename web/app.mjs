@@ -108,6 +108,10 @@ function segmentLink(id, name) {
   return link;
 }
 
+function foldPath(id, name) {
+  return './route-fold/#' + new URLSearchParams({region:el('region').value, segment:id, name});
+}
+
 function treeWalkLink() {
   return anchor('Tree hunt in Canopy Census ↗', 'https://coolcode.ca/canopycensus/langley/');
 }
@@ -123,7 +127,8 @@ function details(feature) {
   const inspect = node('button', 'Inspect and export segment', 'quiet');
   inspect.type = 'button';
   inspect.addEventListener('click', () => inspectMapped(feature));
-  layout.append(inspect, segmentLink(properties.id, properties.name));
+  layout.append(inspect, segmentLink(properties.id, properties.name),
+    anchor('Make a Route Fold booklet', foldPath(properties.id, properties.name)));
   if (onTreeWalk(el('region').value, feature)) layout.append(treeWalkLink());
   return layout;
 }
@@ -303,15 +308,16 @@ async function loadRegion(link = null) {
     if (walk) {
       const {id, name} = walk.properties;
       const link = segmentLink(id, name);
-      link.textContent = 'Fort to Fort Trail · 362';
+      link.textContent = 'Fort to Fort Trail · ' + id;
       el('area-note').append(node('br'), link, ' · ', treeWalkLink(),
         '. Stay on signed public paths and check closures. Tree records do not establish access.');
     }
     applyFilters(true);
     el('fit').disabled = false;
     if (link?.has('segment')) {
-      const layer = routeLayer.getLayers().find(({feature:{properties:p}}) =>
-        p.id === link.get('segment') && (!link.has('name') || p.name === link.get('name')));
+      const legacyWalk = region==='langley' && ['362','305'].includes(link.get('segment')) && link.get('name')==='Fort to Fort Trail';
+      const layer = routeLayer.getLayers().find(({feature}) => legacyWalk ? onTreeWalk(region,feature) :
+        feature.properties.id === link.get('segment') && (!link.has('name') || feature.properties.name === link.get('name')));
       if (layer) selectSegment(layer, true);
       else el('summary').prepend('That shared segment is unavailable in this snapshot. Showing the current layer. ');
     }
@@ -400,6 +406,9 @@ function setTrack(input) {
   el('clear').hidden = !track;
   el('gpx-output').hidden = !track;
   el('export-gpx').hidden = !track?.source;
+  el('fold-mapped').hidden = !track?.source;
+  if (track?.source) el('fold-mapped').href = foldPath(track.recordId,track.name);
+  else el('fold-mapped').removeAttribute('href');
   el('track-credit').hidden = !track?.source;
   el('track-legend').textContent = track?.source ? 'Inspected map segment' : 'Local GPX';
   if (!track) {

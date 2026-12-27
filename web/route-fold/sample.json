@@ -1,0 +1,126 @@
+{
+  "source": {
+    "name": "Township of Langley",
+    "publisher": "Township of Langley",
+    "title": "Township of Langley Trails",
+    "link": "https://data-tol.opendata.arcgis.com/datasets/db1c6b25041447f19b0bc7a0fa4e4f82_0",
+    "license": "Contains information licensed under the Open Government License – Township of Langley",
+    "license_link": "https://www.tol.ca/connect/freedom-of-information-and-data-use/open-data-licence",
+    "updated": "2026-12-22",
+    "retrieved": "2026-12-22T19:59:45+00:00",
+    "source_rows": 1495
+  },
+  "feature": {
+    "type": "Feature",
+    "properties": {
+      "id": "305",
+      "name": "Fort to Fort Trail",
+      "type": "Mapped trail"
+    },
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          -122.581334,
+          49.173423
+        ],
+        [
+          -122.581122,
+          49.173366
+        ],
+        [
+          -122.580929,
+          49.173316
+        ],
+        [
+          -122.580724,
+          49.173216
+        ],
+        [
+          -122.580592,
+          49.172981
+        ],
+        [
+          -122.580503,
+          49.172926
+        ],
+        [
+          -122.580373,
+          49.172891
+        ],
+        [
+          -122.580106,
+          49.172819
+        ],
+        [
+          -122.579821,
+          49.17262
+        ],
+        [
+          -122.579403,
+          49.172429
+        ],
+        [
+          -122.5792,
+          49.172324
+        ],
+        [
+          -122.578894,
+          49.172182
+        ],
+        [
+          -122.578815,
+          49.172138
+        ],
+        [
+          -122.578754,
+          49.172099
+        ],
+        [
+          -122.578652,
+          49.172044
+        ],
+        [
+          -122.578599,
+          49.172021
+        ],
+        [
+          -122.578167,
+          49.171789
+        ]
+      ]
+    }
+  },
+  "canopy": {
+    "checked": "2026-12-18",
+    "link": "https://coolcode.ca/canopycensus/langley/"
+  },
+  "title": "Fort to Fort",
+  "subtitle": "A tree hunt in Langley, BC",
+  "prompts": [
+    [
+      "Needle pairs",
+      "Look for pine needles in bundles. Canopy Census counted six pine records within 30 m of this trail section."
+    ],
+    [
+      "One by one",
+      "Compare a spruce twig. Short needles grow singly around it. Look from the trail for an example."
+    ],
+    [
+      "A cedar fan",
+      "Two western redcedars were listed nearby. Look for tiny scales on a flat spray. Sketch one here."
+    ],
+    [
+      "Heart shapes",
+      "Katsura leads the list with 11 records. In leaf, look for paired hearts. Can you see another leaf shape?"
+    ],
+    [
+      "Ten metres",
+      "Only 12 of the 47 tree records lie within 10 m of this stretch. How many trees have you noticed?"
+    ],
+    [
+      "Take a tally",
+      "Count the clues you spotted. Compare with the full tree hunt in Canopy Census back at home."
+    ]
+  ]
+}

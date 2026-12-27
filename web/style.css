@@ -101,3 +101,6 @@ summary{font-weight:730;cursor:pointer}
 .area-cards li{border:1px solid currentColor;padding:1rem;border-radius:.6rem}
 .area-cards h2{margin:0}
 .segment-pop>a{display:block;padding-top:.45rem;line-height:1.4}.segment-pop button{max-width:100%;white-space:normal}
+
+.hero .fold-entry{display:inline-block;margin-top:8px;padding:10px 14px;background:#ffce61;color:#311d40;font-size:1rem;font-weight:800;border-radius:6px;text-decoration:none}
+.hero .fold-entry:hover{text-decoration:underline}
