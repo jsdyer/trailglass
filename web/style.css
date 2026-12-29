@@ -104,3 +104,24 @@ summary{font-weight:730;cursor:pointer}
 
 .hero .fold-entry{display:inline-block;margin-top:8px;padding:10px 14px;background:#ffce61;color:#311d40;font-size:1rem;font-weight:800;border-radius:6px;text-decoration:none}
 .hero .fold-entry:hover{text-decoration:underline}
+
+/* Dated city comparisons are separate from the municipal route counts. */
+.bics{max-width:48rem;background:var(--panel);border-top:4px solid var(--green);padding:clamp(.7rem,3vw,1.5rem);margin:1.75rem 0;scroll-margin-top:1.25rem}
+.bics h2{margin:.3rem 0 .5rem;font-size:clamp(1.35rem,4vw,1.85rem);line-height:1.18}
+.bics p+p,.bics details,.bics details p,.bics .bics-map{margin-top:.85rem}
+.bics dl{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin:1rem 0}
+.bics dl div{background:var(--coal);color:var(--paper);padding:.6rem .25rem;text-align:center}
+.bics dl div:last-child{color:var(--ink);background:var(--signal)}
+.bics dt{font:.8rem var(--mono)}
+.bics dd{margin:.15rem 0 0;font-size:clamp(1.05rem,4vw,1.75rem);font-variant-numeric:tabular-nums;font-weight:700}
+.bics table{border-collapse:collapse;width:100%;margin:1rem 0;font-variant-numeric:tabular-nums}
+.bics caption,.bics th:first-child{text-align:left}
+.bics caption{font-weight:700;margin:.25rem 0 .5rem}
+.bics th,.bics td{padding:.5rem .35rem;text-align:right;border-bottom:1px solid var(--line)}
+.bics td,.bics thead th{white-space:nowrap}
+.bics small{display:block;font-weight:400;color:var(--muted)}
+.bics thead{background:var(--coal);color:var(--panel)}
+.bics .bics-credit{font-size:.88rem;color:var(--muted);margin-top:.8rem}
+.bics-note{border-left:3px solid #996222;padding-left:.75rem}
+.bics details{border-block:1px solid var(--line);padding:.8rem 0}
+@media(max-width:480px){.bics table{font-size:.81rem}.bics th,.bics td{padding:.45rem .18rem}}

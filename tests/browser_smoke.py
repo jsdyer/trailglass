@@ -135,7 +135,16 @@ with sync_playwright() as playwright:
                 await new Promise(resolve => setTimeout(resolve, 250));
             }""")
             assert page.get_by_role("button", name="Inspect and export segment").is_visible()
+        if region == "halifax":
+            page.locator('#area-note a[href="./areas/#can-bics"]').click()
+            assert page.locator('#can-bics tbody tr').count() == 9
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.locator('#can-bics a[href="./halifax/#can-bics"]').click()
+            assert "−14.2" in page.locator("#can-bics").inner_text()
+            page.locator("#can-bics summary").click()
+            assert page.locator("#can-bics code").is_visible()
         page.goto(sys.argv[1]+"areas/"+region+"/")
+        assert page.locator("#can-bics dd").count() == 3
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator('a[href*="segment="]').first.click()
         page.locator(".segment-pop").wait_for()

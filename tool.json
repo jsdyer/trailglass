@@ -11,6 +11,7 @@
     "scotia",
     "bike",
     "cycling",
+    "Can-BICS",
     "hikes",
     "gpx",
     "rainfall",
@@ -40,7 +41,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Municipal maps for nine areas in BC, Ontario and Nova Scotia. BC riding conditions and optional terrain estimates load on request. GPX files stay in the browser.",
+    "detail": "Nine municipal maps refresh weekly. Can-BICS compares mapped cycling comfort in 2022 and 2024. BC riding conditions and terrain load on request. GPX files stay in the browser.",
     "probes": [
       {
         "url": "https://coolcode.ca/trailglass/data/status.json",

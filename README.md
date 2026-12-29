@@ -6,6 +6,8 @@ A static map and private GPX inspector for municipal routes across nine municipa
 
 <!-- coolcode:guide -->
 Browse nine municipal guides for example segments. Try Bear Creek Park in Surrey, Red Hill Valley in Hamilton or Iron Horse in Kitchener. In Saanich, choose a surface, zoom to a neighbourhood and select **Search this map area**. Waterloo adds cycling streets such as Keats Way.
+Compare mapped cycling comfort in the nine area guides. Halifax went from 429.4 to 415.2 weighted km in the Can-BICS study. Mapping and classification can change the figure even when a route stays in place.
+
 Try Martin Goodman in Toronto and filter to multi-use trails. Select a municipal segment or open a local GPX to inspect distance, recorded elevations and steep sections. You can explicitly send up to 100 sampled coordinates for a separate Open-Meteo terrain profile. The roughly 90 m terrain model does not replace recorded elevations and can miss bridges, tunnels and small climbs.
 For BC riding regions, **Before you ride** loads recent ECCC station precipitation, dated regional forecasts and DriveBC road events. Trailforks status and report widgets load separately when requested.
 
@@ -28,6 +30,13 @@ For example, search Vancouver for Central Valley and open a segment. Choose **In
 - Trims interpolate along the original line from each end, after any reversal. Stops use fractions of the remaining distance. Elevations appear where both points supply them. Check the shape again after trimming or changing direction. The sketch uses north-up local scaling and simplifies long lines for print. Distances use the whole selected path. The result is intended as a souvenir. Check conditions and follow signs for navigation.
 - [The preserved sample](web/route-fold/sample.json) uses the December 22, 2026 Township Trails record 305 at the same Fort to Fort section as the [December 18 Canopy Census tree hunt](https://coolcode.ca/canopycensus/langley/). Forty-seven inventory records were within 30 m. The six prompts are distributed evenly along 300.4 mapped metres. Their positions are editorial choices. They do not pinpoint trees or give permission to leave the trail. Contains information licensed under the [Open Government License – Township of Langley](https://www.tol.ca/connect/freedom-of-information-and-data-use/open-data-licence).
 - To revise this saved edition, retain the previous JSON with its date. Select the Fort to Fort record in the current dated langley.json by name and geometry, copy its full feature and source, and review the canopy counts, wording, edition dates, credits and tests before publishing. Edit the title, dedication or six prompts in sample.json. Tune drawing and file limits in [model.mjs](web/route-fold/model.mjs). The existing weekly build supplies the other mapped lines. The saved edition has no separate collector.
+
+## Cycling comfort in the municipal guides
+
+[Compare the nine areas](https://coolcode.ca/trailglass/areas/#can-bics) or [check Halifax](https://coolcode.ca/trailglass/areas/halifax/#can-bics). These are published observations from [Winters, Ferster and Laberee, 2025](https://summit.sfu.ca/item/39991), [CHATR Lab](https://chatrlab.ca/projects/can-bics-english/), based on © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). They use 2021 census subdivision boundaries. The municipal route counts, GPX tracks and weekly retrieval dates remain independent.
+
+- The October 16, 2025 workbook weights high, medium and low comfort by 3, 2 and 1 respectively. Compare weighted kilometres within an area. Totals depend on area size and mapping coverage. Avoid ranking cities or inferring construction or removal. The [revised 2024 layer](https://www.arcgis.com/home/item.html?id=fc6b6606a7f74abb9d6f53e7573659f5) identifies an Atlantic export correction without naming Halifax. Keep the published comparison separate from the network layers, including 2026.
+- To check the nine observations, download [the workbook](https://summit.sfu.ca/_flysystem/fedora/2025-11/canbics-supplementary_change_by_city.xlsx) and run `python3 scripts/check_canbics.py path/to/file.xlsx` with openpyxl installed locally. The build needs no new dependencies or remote calls. For a revised edition, preserve the old data and links, review boundaries and weights, match `change_cities` by `csduid`, check the two weighted length fields and published difference, and update the edition, data and tests together. Avoid summing overlapping neighbourhood metrics for 2026.
 
 ## Municipal guides
 

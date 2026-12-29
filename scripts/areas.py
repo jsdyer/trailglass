@@ -1,5 +1,6 @@
 """Build crawlable, dated area guides and direct links to real municipal segments."""
 from collections import Counter
+import canbics
 from html import escape
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
@@ -35,7 +36,7 @@ def page(dist, path, title, description, body):
     (target / "index.html").write_text(f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · Trailglass</title><meta name="description" content="{escape(description, quote=True)}">
-<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css"><script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>
+<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{prefix}style.css?v=canbics1"><script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>
 </head>
 <body><main class="wrap area-guide"><nav>{link(prefix, "Trailglass map")} · {link(prefix+"areas/", "All areas")} · {link("/", "CoolCode")}</nav>
 <h1>{escape(title)}</h1><p>{escape(description)}</p>{body}
@@ -73,6 +74,8 @@ def publish(dist, layers):
         cards.append(f'<li><h2>{link("./"+key+"/", name)}</h2><p>{count}</p><p>{escape(note)}</p>'
                      + link("../?region="+key+"#map-title", "Open "+name+" map") + '</li>')
         body = '<p>' + link("../../?region="+key+"#map-title", "Explore the full "+name+" map") + '</p>'
+        if key in canbics.OBSERVATIONS:
+            body += '<p>' + link("#can-bics", "Cycling comfort in 2022 and 2024 · Can-BICS") + '</p>'
         body += '<h2>Try a mapped segment</h2><ul>'
         for p in examples(key, features):
             url = "../../?" + urlencode(dict(region=key, segment=p["id"], name=p["name"])) + "#map-title"
@@ -87,9 +90,12 @@ def publish(dist, layers):
         updated = 'Source updated '+source["updated"]+'. ' if source.get("updated") else ''
         body += '<h2>Municipal source</h2><p>' + link(source["link"], source["title"]) + ' · ' + updated
         body += 'Snapshot retrieved '+source["retrieved"][:10]+'. '+link(source["license_link"], source["license"])+'.</p>'
+        body += canbics.area(key, name)
         page(dist, path, name+" municipal routes and GPX downloads", f"{count}. {note}", body)
+    comparison = canbics.comparison(layers)
+    jump = '<p>' + link("#can-bics", "Compare cycling comfort in 2022 and 2024 · Can-BICS") + '</p>' if comparison else ''
     page(dist, "areas/", "Municipal trail and cycling maps", "Choose an area to see its source date, common facilities and example segments. Each example opens directly on the map.",
-         '<ul class="area-cards">'+''.join(cards)+'</ul>')
+         jump+'<ul class="area-cards">'+''.join(cards)+'</ul>'+comparison)
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for path in urls:
         ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = BASE + path

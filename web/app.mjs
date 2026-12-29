@@ -303,7 +303,8 @@ async function loadRegion(link = null) {
     el('suggested-key').hidden = !suggestions;
     showSource(data.source);
     el('area-note').replaceChildren(data.source.note ? data.source.note+' ' : '',
-      anchor(data.source.name+' examples and source dates','./areas/'+region+'/'));
+      anchor(data.source.name+' examples and source dates','./areas/'+region+'/'),
+      ' · ', anchor('Compare cycling comfort, 2022–24','./areas/#can-bics'));
     const walk = data.features.find(feature => onTreeWalk(region, feature));
     if (walk) {
       const {id, name} = walk.properties;
