@@ -28,6 +28,18 @@ class CanBICSTests(unittest.TestCase):
         self.assertIn('./halifax/#can-bics', html)
         self.assertNotIn("extra/", html)
 
+    def test_2026_map_is_separate_from_the_workbook(self):
+        halifax = {"halifax": {"source": {"name": "Halifax"}}}
+        for html in (canbics.area("halifax", "Halifax"), canbics.comparison(halifax)):
+            self.assertIn("415.2 weighted km for 2024", html)
+            self.assertIn("provisional for comparisons with 2026", html)
+            self.assertIn(f'href="{canbics.VIEWER}"', html)
+            self.assertIn(f'href="{canbics.ATLAS}"', html)
+            self.assertIn("Layers → Version 2026", html)
+            self.assertNotIn("<dt>2026</dt>", html)
+            self.assertNotIn('<th scope="col">2026</th>', html)
+        self.assertNotIn("provisional", canbics.area("toronto", "Toronto"))
+
     def test_reordered_partial_and_changed_workbooks(self):
         headers = ("difference", "length_km_2024_weighted", "csduid", "length_km_2022_weighted")
         rows = [(Decimal(b) - Decimal(a), b, uid, a) for uid, a, b in canbics.OBSERVATIONS.values()]

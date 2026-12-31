@@ -5,7 +5,9 @@ from html import escape
 DATASET = "https://summit.sfu.ca/item/39991"
 WORKBOOK = "https://summit.sfu.ca/_flysystem/fedora/2025-11/canbics-supplementary_change_by_city.xlsx"
 PROJECT = "https://chatrlab.ca/projects/can-bics-english/"
-ATLAS = "https://www.arcgis.com/home/item.html?id=efaf04c6e3914c059bfb7298e784a89c"
+MAP_ID = "efaf04c6e3914c059bfb7298e784a89c"
+ATLAS = f"https://www.arcgis.com/home/item.html?id={MAP_ID}"
+VIEWER = f"https://www.arcgis.com/apps/mapviewer/index.html?webmap={MAP_ID}"
 REVISION = "https://www.arcgis.com/home/item.html?id=fc6b6606a7f74abb9d6f53e7573659f5"
 
 # SFU, change_cities, 16 October 2025. Key by census subdivision, never by name.
@@ -44,8 +46,10 @@ The authors recommend studying changes across groups of cities because individua
 </details><p class="bics-credit"><a href="{DATASET}">Meghan Winters, Colin Ferster and Karen Laberee (2025)</a> ·
 <a href="{PROJECT}">CHATR Lab, Can-BICS</a> ·
 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
-<p class="bics-map">Open <a href="{ATLAS}">Can-BICS National Data</a> and choose <strong>Layers</strong>
-to switch between January 2022, 2024 and 2026. The published city comparison ends in 2024.</p>"""
+<p class="bics-map">The published city comparison ends in 2024. To explore the newer map,
+open the <a href="{VIEWER}">Can-BICS map</a> and choose <strong>Layers → Version 2026</strong>.
+The <a href="{ATLAS}">2026 network</a> uses OpenStreetMap data from January 12, 2026.
+Neighbourhoods can share the same routes, so adding their scores can double-count those routes.</p>"""
 
 
 def note():
@@ -55,9 +59,10 @@ a city built or removed.</p>"""
 
 
 def atlantic():
-    return f"""<p class="bics-note"><strong>Halifax</strong> · The <a href="{REVISION}">revised 2024 network</a>
-corrects an export error in parts of Atlantic Canada. The release note does not specify whether
-Halifax was affected. The figures here follow the published workbook.</p>"""
+    return f"""<p class="bics-note"><strong>Halifax</strong> · The SFU workbook reports
+{values("halifax")[2]} weighted km for 2024. Treat that figure as provisional for comparisons with 2026.
+The <a href="{REVISION}">revised 2024 network</a> corrects an export error in parts of Atlantic Canada.
+The release note does not say whether the correction affected Halifax or changed the workbook figure.</p>"""
 
 
 def area(key, name):
